@@ -283,6 +283,47 @@ void main() {
     });
   });
 
+  group('sizing under loose constraints', () {
+    const wide = '<svg xmlns="http://www.w3.org/2000/svg" width="40" '
+        'height="20" viewBox="0 0 40 20"><rect width="40" height="20"/></svg>';
+
+    Future<Size> sizeOf(WidgetTester tester, Widget svg) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(child: svg),
+        ),
+      );
+      await tester.pump();
+      return tester.getSize(find.byWidget(svg));
+    }
+
+    testWidgets('height alone keeps the aspect ratio', (tester) async {
+      expect(
+        await sizeOf(tester, const AnimatedSvg.string(wide, height: 10)),
+        const Size(20, 10),
+      );
+      expect(
+        await sizeOf(tester, const SvgFrame.string(wide, height: 10)),
+        const Size(20, 10),
+      );
+    });
+
+    testWidgets('width alone keeps the aspect ratio', (tester) async {
+      expect(
+        await sizeOf(tester, const AnimatedSvg.string(wide, width: 80)),
+        const Size(80, 40),
+      );
+    });
+
+    testWidgets('no size uses the intrinsic size', (tester) async {
+      expect(
+        await sizeOf(tester, const AnimatedSvg.string(wide)),
+        const Size(40, 20),
+      );
+    });
+  });
+
   group('AnimatedSvg.asset', () {
     testWidgets('loads via supplied bundle', (tester) async {
       final bundle = _TestBundle({'svg/foo.svg': _staticSvg});

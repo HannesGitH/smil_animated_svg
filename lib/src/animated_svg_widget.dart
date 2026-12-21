@@ -629,8 +629,8 @@ class _AnimatedSvgState extends State<AnimatedSvg>
   }
 
   Widget _sizedBox({Widget? child, Size? intrinsic}) {
-    final width = widget.width ?? intrinsic?.width;
-    final height = widget.height ?? intrinsic?.height;
+    final (width, height) =
+        resolveSvgBoxSize(widget.width, widget.height, intrinsic);
     return SizedBox(width: width, height: height, child: child);
   }
 }
