@@ -216,7 +216,20 @@ class _SvgFrameState extends State<SvgFrame> {
     // Synchronous cache hit avoids the one-frame placeholder when the SVG
     // is already in the parse cache (e.g. switching modes/samples).
     _root = _trySyncCache();
-    if (_root == null) _loadIfNeeded();
+    _needsInitialLoad = _root == null;
+  }
+
+  /// The first load reads [DefaultAssetBundle], an inherited widget, which
+  /// `initState` must not look up; it starts here instead.
+  bool _needsInitialLoad = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_needsInitialLoad) {
+      _needsInitialLoad = false;
+      _loadIfNeeded();
+    }
   }
 
   /// Parse-cache key of this source *before* colour replacement, or null when

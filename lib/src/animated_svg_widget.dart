@@ -276,6 +276,19 @@ class _AnimatedSvgState extends State<AnimatedSvg>
       _root = cached;
       _startIfReady();
     } else {
+      _needsInitialLoad = true;
+    }
+  }
+
+  /// The first load reads [DefaultAssetBundle], an inherited widget, which
+  /// `initState` must not look up; it starts here instead.
+  bool _needsInitialLoad = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_needsInitialLoad) {
+      _needsInitialLoad = false;
       _loadIfNeeded();
     }
   }

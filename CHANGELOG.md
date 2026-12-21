@@ -8,6 +8,7 @@
 - `fill-rule="evenodd"`.
 - Fixed: presentation attributes on the root `<svg>` (e.g. `fill="none"`) were ignored, so stroke-only paths were filled black.
 - Fixed: a `calcMode="discrete"` animation landing exactly on a key time held the previous value instead of switching.
+- Fixed: `AnimatedSvg.asset` / `SvgFrame.asset` without an explicit `bundle` looked up `DefaultAssetBundle` from `initState`, which asserts whenever a `DefaultAssetBundle` is in the tree (any `MaterialApp`). The first load now starts in `didChangeDependencies`.
 - Fixed: `<animate attributeName="d">` (and any other list of numbers such as `points`) stepped between keyframes instead of morphing; it now interpolates number by number when both keyframes share their commands, and steps otherwise.
 
 

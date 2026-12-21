@@ -294,6 +294,35 @@ void main() {
       expect(find.byType(AnimatedSvg), findsOneWidget);
     });
 
+    testWidgets('loads via an ancestor DefaultAssetBundle', (tester) async {
+      // Regression: the first load looked the bundle up from initState,
+      // which asserts as soon as a DefaultAssetBundle is in the tree.
+      await _pumpFramed(
+        tester,
+        DefaultAssetBundle(
+          bundle: _TestBundle({'svg/foo.svg': _staticSvg}),
+          child: const AnimatedSvg.asset('svg/foo.svg'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(CustomPaint), findsWidgets);
+    });
+
+    testWidgets('SvgFrame loads via an ancestor DefaultAssetBundle', (
+      tester,
+    ) async {
+      await _pumpFramed(
+        tester,
+        DefaultAssetBundle(
+          bundle: _TestBundle({'svg/bar.svg': _staticSvg}),
+          child: const SvgFrame.asset('svg/bar.svg'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('missing asset triggers errorBuilder', (tester) async {
       var errorSeen = false;
       await _pumpFramed(
